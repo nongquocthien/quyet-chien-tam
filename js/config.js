@@ -1,20 +1,22 @@
 // Cấu hình chuẩn 100% logic game Quyết Chiến Tiền Thưởng (3600 Đường)
-// ĐÃ CÂN RTP (10/12/2026): RTP toàn game ~94-96% (mô phỏng Node 200.000 ván x2 lần).
-// Bảng trả thưởng x0.0895 so với bản gốc; hệ số sụp đổ tăng chậm x1->x6 (FS x3->x10);
-// SCATTER weight 3->2; Khung Vàng 22%->8%; mua tính năng 75x->17x; +1 lượt mỗi SCATTER thêm.
+// CÂN RTP 10/12/2026 (xem RTP-CAN-BANG.md): giữ nguyên cơ chế PG — nhân đôi
+// x1->x1024, FS bắt đầu x8, mua tính năng 75x, Khung Vàng 22% hoá WILD,
+// SCATTER vào FS (10 + 2 lượt/SCATTER thêm). Chỉ chỉnh: SCATTER weight 3->1
+// và toàn bộ bảng trả thưởng x0.0325 (bản gốc chưa cân đo RTP ~53.000-71.000%
+// do đuôi FS/hệ số nhân x1024; sau cân về ~95%).
 const GAME_CONFIG = {
   REEL_ROWS: [3, 4, 5, 5, 4, 3], // 3 * 4 * 5 * 5 * 4 * 3 = 3600 đường thắng
   TOTAL_WAYS: 3600,
   GOLD_FRAME_REELS: [2, 3], // Cột 3 và Cột 4 (index 2, 3) có thể xuất hiện Khung Vàng
-  GOLD_FRAME_CHANCE: 0.08,
-  BUY_FEATURE_COST_MULT: 17,
+  GOLD_FRAME_CHANCE: 0.22,
+  BUY_FEATURE_COST_MULT: 75,
   FREE_SPINS_BASE: 10,
-  FREE_SPINS_EXTRA_PER_SCATTER: 1,
-  INITIAL_BALANCE: 1000,
-  BET_LEVELS: [0.2, 0.4, 1, 2, 5, 10, 20, 50, 100],
+  FREE_SPINS_EXTRA_PER_SCATTER: 2,
+  INITIAL_BALANCE: 1000.0,
+  BET_LEVELS: [0.20, 0.40, 1.00, 2.00, 5.00, 10.00, 20.00, 50.00, 100.00],
   DEFAULT_BET_INDEX: 1, // ₫0.40
-  BASE_MULTIPLIERS: [1, 2, 3, 4, 5, 6],
-  FREE_MULTIPLIERS: [3, 4, 5, 6, 8, 10],
+  BASE_MULTIPLIERS: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024],
+  FREE_MULTIPLIERS: [8, 16, 32, 64, 128, 256, 512, 1024],
 
   SYMBOLS: {
     CAOBOI: {
@@ -22,70 +24,70 @@ const GAME_CONFIG = {
       name: 'Cao Bồi',
       img: 'assets/symbols/09_Cao_Boi.png',
       weight: 5,
-      payouts: { 3: 0.1342, 4: 0.2685, 5: 0.537, 6: 1.074 }
+      payouts: { 3: 0.0488, 4: 0.0975, 5: 0.195, 6: 0.39 }
     },
     SUNGLUC: {
       id: 'SUNGLUC',
       name: 'Súng Lục',
       img: 'assets/symbols/08_Sung_Luc.png',
       weight: 6,
-      payouts: { 3: 0.0895, 4: 0.179, 5: 0.358, 6: 0.716 }
+      payouts: { 3: 0.0325, 4: 0.065, 5: 0.13, 6: 0.26 }
     },
     MU: {
       id: 'MU',
       name: 'Mũ Cao Bồi',
       img: 'assets/symbols/06_Mu_Cao_Boi.png',
       weight: 8,
-      payouts: { 3: 0.0671, 4: 0.1342, 5: 0.2685, 6: 0.537 }
+      payouts: { 3: 0.0244, 4: 0.0488, 5: 0.0975, 6: 0.195 }
     },
     RUOU: {
       id: 'RUOU',
       name: 'Rượu Whiskey',
       img: 'assets/symbols/07_Ruou_Whiskey.png',
       weight: 9,
-      payouts: { 3: 0.0447, 4: 0.0895, 5: 0.179, 6: 0.358 }
+      payouts: { 3: 0.0163, 4: 0.0325, 5: 0.065, 6: 0.13 }
     },
     A: {
       id: 'A',
       name: 'Chữ A',
       img: 'assets/symbols/04_A.png',
       weight: 12,
-      payouts: { 3: 0.0268, 4: 0.0537, 5: 0.1074, 6: 0.2238 }
+      payouts: { 3: 0.0098, 4: 0.0195, 5: 0.039, 6: 0.0813 }
     },
     K: {
       id: 'K',
       name: 'Chữ K',
       img: 'assets/symbols/03_K.png',
       weight: 13,
-      payouts: { 3: 0.0224, 4: 0.0447, 5: 0.0895, 6: 0.179 }
+      payouts: { 3: 0.0081, 4: 0.0163, 5: 0.0325, 6: 0.065 }
     },
     Q: {
       id: 'Q',
       name: 'Chữ Q',
       img: 'assets/symbols/02_Q.png',
       weight: 14,
-      payouts: { 3: 0.0179, 4: 0.0358, 5: 0.0716, 6: 0.1342 }
+      payouts: { 3: 0.0065, 4: 0.013, 5: 0.026, 6: 0.0488 }
     },
     J: {
       id: 'J',
       name: 'Chữ J',
       img: 'assets/symbols/01_J.png',
       weight: 15,
-      payouts: { 3: 0.0134, 4: 0.0268, 5: 0.0537, 6: 0.1074 }
+      payouts: { 3: 0.0049, 4: 0.0098, 5: 0.0195, 6: 0.039 }
     },
     SCATTER: {
       id: 'SCATTER',
       name: 'SCATTER',
       img: 'assets/symbols/05_SCATTER.png',
-      weight: 2,
-      payouts: {  }
+      weight: 1,
+      payouts: {}
     },
     WILD: {
       id: 'WILD',
       name: 'WILD',
-      img: 'assets/wild.png',
+      img: null,
       weight: 1,
-      payouts: {  }
+      payouts: {}
     }
   }
 };
