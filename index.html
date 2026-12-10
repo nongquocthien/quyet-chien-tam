@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quyết Chiến Tiền Thưởng - 3600 Đường</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="viewport-wrapper">
+    <div id="game-container" class="game-container">
+      <!-- Ảnh nền sa mạc & bàn cược -->
+      <img src="assets/ui/05_Nen_Game_Sa_Mac_Trong.png" alt="Nền game" class="bg-image" />
+
+      <!-- Thanh hệ số nhân trên cùng -->
+      <header class="multiplier-header">
+        <div class="chains">
+          <span class="chain left"></span>
+          <span class="chain right"></span>
+        </div>
+        <div class="multiplier-board">
+          <div class="mult-item" data-mult="2">x2</div>
+          <div class="mult-item" data-mult="3">x3</div>
+          <div class="mult-item active-center" id="current-mult-badge">x1</div>
+          <div class="mult-item" data-mult="6">x6</div>
+          <div class="mult-item" data-mult="10">x10</div>
+          <button id="btn-sound" class="sound-toggle" title="Bật/Tắt âm thanh">🔊</button>
+        </div>
+      </header>
+
+      <!-- Trạng thái Free Spin -->
+      <div id="freespin-banner" class="freespin-banner hidden">
+        VÒNG QUAY MIỄN PHÍ: <span id="freespin-count">10</span> LƯỢT
+      </div>
+
+      <!-- Khung bảng quay 6 cột (3-4-5-5-4-3 = 3600 đường) -->
+      <main class="reel-stage">
+        <div class="reel-frame-wrapper">
+          <img src="assets/ui/01_Khung_Bang_Quay_Trong.png" alt="Khung bảng quay" class="reel-frame-img" />
+          <div id="reel-grid" class="reel-grid">
+            <!-- 6 cột sẽ được render bằng JS -->
+          </div>
+          <!-- Lớp hiển thị số tiền thắng bay lên -->
+          <div id="win-popup-float" class="win-popup-float hidden"></div>
+        </div>
+
+        <!-- Nút Tính Năng Mua -->
+        <button id="btn-buy-feature" class="buy-feature-btn" title="Mua Vòng Quay Miễn Phí (17x cược)">
+          <img src="assets/ui/03_Nut_Tinh_Nang_Mua.png" alt="Tính Năng Mua" />
+        </button>
+      </main>
+
+      <!-- Hiển thị Tổng Thắng -->
+      <section class="total-win-bar">
+        <span class="total-win-label" id="total-win-label">TỔNG THẮNG</span>
+        <span class="total-win-value" id="total-win-value">0.00</span>
+      </section>
+
+      <!-- Thanh 3 ô thông số: Ví / Cược / Thắng -->
+      <section class="stats-bar">
+        <div class="stat-pill">
+          <span class="stat-icon">💳</span>
+          <span id="balance-value" class="stat-text">₫1,000.00</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon">🪙</span>
+          <span id="bet-value" class="stat-text">₫0.40</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon win-badge">WIN</span>
+          <span id="last-win-value" class="stat-text">₫0.00</span>
+        </div>
+      </section>
+
+      <!-- Cụm nút điều khiển quay -->
+      <footer class="controls-bar">
+        <button id="btn-turbo" class="ctrl-btn circle-btn" title="Chế độ Quay Nhanh">
+          <span class="ctrl-icon">⚡</span>
+          <span class="ctrl-label">TURBO</span>
+        </button>
+
+        <button id="btn-bet-down" class="ctrl-btn round-outline" title="Giảm cược">−</button>
+
+        <button id="btn-spin" class="spin-btn" title="Quay (Space)">
+          <div class="spin-inner">
+            <span id="spin-icon-arrows" class="spin-arrows">↻</span>
+            <span id="spin-fs-counter" class="spin-fs-counter hidden">10</span>
+          </div>
+        </button>
+
+        <button id="btn-bet-up" class="ctrl-btn round-outline" title="Tăng cược">+</button>
+
+        <button id="btn-auto" class="ctrl-btn circle-btn" title="Quay Tự Động">
+          <span class="ctrl-icon">▶</span>
+          <span class="ctrl-label">AUTO</span>
+        </button>
+
+        <button id="btn-menu" class="menu-btn" title="Bảng trả thưởng & Luật chơi">☰</button>
+      </footer>
+
+      <!-- Modal Mua Tính Năng -->
+      <div id="modal-buy" class="modal-overlay hidden">
+        <div class="modal-card western-card">
+          <h2>TÍNH NĂNG MUA</h2>
+          <p>Kích hoạt ngay <strong>10 Vòng Quay Miễn Phí</strong> với hệ số nhân khởi điểm <strong>x3</strong>!</p>
+          <div class="buy-price-box">
+            <span>Giá mua (17x cược):</span>
+            <strong id="buy-price-text">₫30.00</strong>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-buy-cancel" class="btn-secondary">HỦY</button>
+            <button id="btn-buy-confirm" class="btn-primary">MUA NGAY</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Thắng Lớn / Nổ Hũ -->
+      <div id="modal-bigwin" class="modal-overlay hidden">
+        <div class="bigwin-card">
+          <div id="bigwin-title" class="bigwin-title">THẮNG LỚN</div>
+          <div id="bigwin-amount" class="bigwin-amount">₫0.00</div>
+          <button id="btn-bigwin-close" class="btn-primary">TIẾP TỤC</button>
+        </div>
+      </div>
+
+      <!-- Modal Bảng Trả Thưởng & Luật Chơi -->
+      <div id="modal-paytable" class="modal-overlay hidden">
+        <div class="modal-card western-card paytable-card">
+          <div class="paytable-header">
+            <h2>LUẬT CHƠI & BẢNG TRẢ THƯỞNG</h2>
+            <button id="btn-paytable-close" class="close-x">✕</button>
+          </div>
+          <div class="paytable-body" id="paytable-body">
+            <!-- Render tự động từ config.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

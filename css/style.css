@@ -1,0 +1,658 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #0d0907;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #fff6dc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.viewport-wrapper {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.game-container {
+  position: relative;
+  width: min(100vw, 430px);
+  height: min(100vh, 764px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bg-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* Header hệ số nhân */
+.multiplier-header {
+  position: relative;
+  z-index: 5;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.multiplier-board {
+  width: 90%;
+  height: 62px;
+  background: linear-gradient(180deg, #6e3d1e 0%, #3f1f0d 100%);
+  border: 2.5px solid #d49b4b;
+  border-radius: 18px 18px 28px 28px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), inset 0 2px 6px rgba(255, 215, 130, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 10px;
+  position: relative;
+}
+
+.mult-item {
+  font-weight: 900;
+  font-size: 16px;
+  color: #c9995a;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+  transition: all 0.25s ease;
+}
+
+.mult-item.active-center {
+  font-size: 28px;
+  color: #ffe270;
+  background: radial-gradient(circle, rgba(255, 196, 54, 0.45) 0%, transparent 72%);
+  padding: 6px 16px;
+  border-radius: 50%;
+  text-shadow: 0 0 14px #ffae00, 0 3px 4px #2a1103;
+  transform: scale(1.1);
+}
+
+.mult-item.lit {
+  color: #ffe270;
+  text-shadow: 0 0 10px #ffb300;
+  transform: scale(1.12);
+}
+
+.sound-toggle {
+  position: absolute;
+  right: 8px;
+  top: -12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #ffd46b;
+  background: #2b160a;
+  color: #ffe270;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.freespin-banner {
+  position: relative;
+  z-index: 6;
+  margin: 4px auto 0;
+  background: linear-gradient(90deg, #8b1e14, #d97706, #8b1e14);
+  border: 1.5px solid #ffd56b;
+  border-radius: 20px;
+  padding: 3px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #fff6dc;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Sân khấu bảng quay */
+.reel-stage {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: -6px;
+}
+
+.reel-frame-wrapper {
+  position: relative;
+  width: 96%;
+  aspect-ratio: 3 / 3.45;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.reel-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.reel-grid {
+  position: relative;
+  z-index: 2;
+  width: 84%;
+  height: 67%;
+  margin-top: -10%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  align-items: center;
+}
+
+.reel-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  overflow: hidden;
+}
+
+.symbol-cell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.symbol-cell img {
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+/* Khung Vàng (Gold Frame) có thể hóa WILD */
+.symbol-cell.gold-frame {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.28), rgba(184, 115, 0, 0.35));
+  border: 2px solid #ffd700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.75), inset 0 0 8px rgba(255, 230, 120, 0.6);
+}
+
+/* Biểu tượng WILD */
+.wild-badge {
+  width: 92%;
+  height: 92%;
+  border-radius: 10px;
+  background: radial-gradient(circle at 30% 25%, #fff5a8, #f59e0b 55%, #92400e 100%);
+  border: 2px solid #fff099;
+  box-shadow: 0 0 14px rgba(255, 200, 40, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-weight: 900;
+  color: #451a03;
+  text-shadow: 0 1px 0 #fef08a;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.wild-badge .wild-star {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Animation quay & thắng */
+.reel-col.spinning .symbol-cell {
+  animation: spinBlur 0.14s linear infinite;
+}
+
+@keyframes spinBlur {
+  0% { transform: translateY(-6px); filter: blur(1.5px); opacity: 0.8; }
+  50% { transform: translateY(6px); filter: blur(2px); opacity: 0.95; }
+  100% { transform: translateY(-6px); filter: blur(1.5px); opacity: 0.8; }
+}
+
+.symbol-cell.winning {
+  animation: winPulse 0.45s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(255, 215, 64, 0.45), transparent 70%);
+  z-index: 5;
+}
+
+@keyframes winPulse {
+  from { transform: scale(1); filter: brightness(1.1); }
+  to { transform: scale(1.13); filter: brightness(1.45) drop-shadow(0 0 10px #ffd700); }
+}
+
+.symbol-cell.exploding {
+  transform: scale(0.1);
+  opacity: 0;
+}
+
+.symbol-cell.dropping {
+  animation: dropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dropIn {
+  from { transform: translateY(-45px); opacity: 0.3; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Nút Tính Năng Mua */
+.buy-feature-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 14%;
+  width: 112px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 7;
+  transition: transform 0.15s ease;
+}
+
+.buy-feature-btn:hover {
+  transform: scale(1.05);
+}
+
+.buy-feature-btn:active {
+  transform: scale(0.96);
+}
+
+.buy-feature-btn img {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
+}
+
+/* Tổng thắng overlay lên khung dưới */
+.total-win-bar {
+  position: relative;
+  z-index: 6;
+  margin: -34px auto 4px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  text-shadow: 0 2px 4px #1f0a00;
+}
+
+.total-win-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f9d889;
+  letter-spacing: 0.5px;
+}
+
+.total-win-value {
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff6dc;
+}
+
+/* Thanh 3 ô thông số */
+.stats-bar {
+  position: relative;
+  z-index: 6;
+  width: 92%;
+  margin: 0 auto 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.stat-pill {
+  background: rgba(34, 24, 16, 0.78);
+  border: 1px solid rgba(222, 175, 92, 0.45);
+  border-radius: 14px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stat-icon {
+  font-size: 13px;
+}
+
+.win-badge {
+  background: linear-gradient(180deg, #ffe073, #c98614);
+  color: #2b1300;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+
+/* Thanh điều khiển dưới cùng */
+.controls-bar {
+  position: relative;
+  z-index: 6;
+  padding: 6px 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ctrl-btn {
+  background: rgba(15, 25, 20, 0.65);
+  border: 2px solid #eab308;
+  color: #facc15;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.circle-btn.active {
+  background: #ca8a04;
+  color: #1c1002;
+  box-shadow: 0 0 14px #facc15;
+}
+
+.ctrl-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.ctrl-label {
+  font-size: 8px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.round-outline {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.spin-btn {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 3px solid #d49b4b;
+  background: radial-gradient(circle at 35% 30%, #8a4b25, #47210c 80%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), inset 0 0 12px rgba(255, 205, 95, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+
+.spin-btn:active {
+  transform: scale(0.93);
+}
+
+.spin-btn.spinning .spin-arrows {
+  animation: rotateArrows 0.6s linear infinite;
+}
+
+@keyframes rotateArrows {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-arrows {
+  font-size: 36px;
+  font-weight: 900;
+  color: #ffe270;
+  text-shadow: 0 0 10px rgba(255, 196, 0, 0.8);
+  display: inline-block;
+}
+
+.spin-fs-counter {
+  font-size: 26px;
+  font-weight: 900;
+  color: #ffe270;
+}
+
+.menu-btn {
+  background: none;
+  border: none;
+  color: #fff6dc;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* Float win popup */
+.win-popup-float {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  font-size: 26px;
+  font-weight: 900;
+  color: #ffe270;
+  text-shadow: 0 0 14px #ff7b00, 0 3px 6px #000;
+  pointer-events: none;
+  animation: floatUp 0.95s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { transform: translate(-50%, -20%) scale(0.7); opacity: 0; }
+  25% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  100% { transform: translate(-50%, -95%) scale(1); opacity: 0; }
+}
+
+/* Modals */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 5, 2, 0.82);
+  backdrop-filter: blur(3px);
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.western-card {
+  width: 100%;
+  max-width: 350px;
+  background: linear-gradient(180deg, #4b2814 0%, #261208 100%);
+  border: 2.5px solid #e0a64b;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+}
+
+.western-card h2 {
+  color: #ffe073;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.western-card p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #f3e2c7;
+  margin-bottom: 14px;
+}
+
+.buy-price-box {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid #b47b32;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.buy-price-box strong {
+  color: #ffd54f;
+  font-size: 18px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-primary, .btn-secondary {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #ffd447, #d97706);
+  color: #2b1100;
+}
+
+.btn-secondary {
+  background: #3e2723;
+  color: #e5d5c3;
+  border: 1px solid #8d6e63;
+}
+
+/* Big Win Modal */
+.bigwin-card {
+  text-align: center;
+  animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.bigwin-title {
+  font-size: 34px;
+  font-weight: 900;
+  color: #ffe270;
+  text-shadow: 0 0 22px #ff8c00, 0 4px 6px #000;
+  margin-bottom: 8px;
+}
+
+.bigwin-amount {
+  font-size: 40px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 0 16px #ffd700, 0 4px 8px #000;
+  margin-bottom: 18px;
+}
+
+/* Paytable */
+.paytable-card {
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.paytable-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.paytable-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.close-x {
+  background: none;
+  border: none;
+  color: #ffe073;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.paytable-body {
+  overflow-y: auto;
+  padding-right: 4px;
+  font-size: 12px;
+}
+
+.paytable-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pt-item {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(212, 155, 75, 0.35);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pt-item img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.pt-info {
+  line-height: 1.3;
+}
+
+.pt-info strong {
+  color: #ffd54f;
+  display: block;
+}
+
+.pt-rules {
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 10px;
+  padding: 10px;
+  line-height: 1.5;
+  color: #ead7bc;
+}
