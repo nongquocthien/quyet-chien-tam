@@ -54,7 +54,10 @@
     'assets/ui/09_Nut_Quay_Go.png',
     'assets/ui/10_Nut_Cong.png',
     'assets/ui/11_Nut_Auto.png',
-    'assets/ui/12_Bang_SCatter.png'
+    'assets/ui/12_Bang_SCatter.png',
+    'assets/popups/02_THANG_LON.png',
+    'assets/popups/03_SIEU_THANG.png',
+    'assets/popups/04_NO_HU_SIEU_CAP.png'
   ];
   const LOADING_AUDIO_URLS = ['assets/nhac-nen.mp3', 'assets/spin.mp3'];
   const LOADING_TOTAL = LOADING_IMAGE_URLS.length + LOADING_AUDIO_URLS.length;
@@ -234,8 +237,34 @@
     }, 250);
   }
 
-  function showBigWinModal(amount) {
+  // Banner thắng lớn theo cấp (ảnh mới trong gói: assets/popups/):
+  // thắng >= 100x cược -> NỔ HŨ SIÊU CẤP, >= 50x -> SIÊU THẮNG,
+  // >= 15x -> THẮNG LỚN. Hiện splash ngang giữa màn ~1,1 giây rồi mới
+  // vào màn TỔNG THẮNG. Chỉ transform/opacity (GPU), không filter nặng.
+  function showWinTierSplash(amount) {
+    const bet = currentBet();
+    let src = null;
+    if (amount >= bet * 100) src = 'assets/popups/04_NO_HU_SIEU_CAP.png';
+    else if (amount >= bet * 50) src = 'assets/popups/03_SIEU_THANG.png';
+    else if (amount >= bet * 15) src = 'assets/popups/02_THANG_LON.png';
+    if (!src) return Promise.resolve();
     return new Promise((resolve) => {
+      const el = document.createElement('img');
+      el.className = 'win-tier-splash';
+      el.src = src;
+      el.alt = 'Thắng lớn';
+      document.body.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => {
+        el.classList.add('closing');
+        setTimeout(() => { el.remove(); resolve(); }, 260);
+      }, 1100);
+    });
+  }
+
+  function showBigWinModal(amount) {
+    return new Promise(async (resolve) => {
+      await showWinTierSplash(amount);
       // Màn TỔNG THẮNG dùng ảnh man-tong-thang.jpg (chữ TỔNG THẮNG + nút
       // THU THẬP đã in sẵn trong ảnh): chỉ ghi số tiền thắng thật của ván
       // vào #bigwin-amount (dấu phẩy hàng nghìn, 2 số thập phân, không ₫).
@@ -265,7 +294,7 @@
   let scatterAutoTimer = null;
   function showScatterBoard(gained) {
     return new Promise((resolve) => {
-      // Số thật của game đè lên bảng: số lượt vừa trúng + hệ số khởi điểm FS (x3, không phải x8 in trên ảnh)
+      // Số thật của game đè lên bảng: số lượt vừa trúng + hệ số khởi điểm FS (x8 theo logic PG)
       document.getElementById('scatter-spins-text').textContent = `${gained} VÒNG QUAY`;
       document.getElementById('scatter-mult-text').textContent = `x${GAME_CONFIG.FREE_MULTIPLIERS[0]}`;
       const overlay = document.getElementById('modal-scatter');
@@ -528,7 +557,7 @@
       <div class="pt-rules">
         <p><strong>• 3600 Đường:</strong> Tính thưởng liên tiếp từ cột trái sang phải (3 đến 6 cột).</p>
         <p><strong>• Khung Vàng hóa WILD:</strong> Biểu tượng có khung vàng ở cột 3 & 4 khi thắng sẽ biến thành WILD cho lượt sụp đổ tiếp theo.</p>
-        <p><strong>• Hệ số nhân:</strong> Mỗi lần sụp đổ thắng tăng hệ số (x1 → x2 → x3 → x4 → x5 → x6). Vòng quay miễn phí bắt đầu ở mức <strong>x3</strong>, tối đa x10.</p>
+        <p><strong>• Hệ số nhân:</strong> Mỗi lần sụp đổ thắng nhân đôi hệ số (x1 → x2 → x4 → x8 → ... → x1024). Vòng quay miễn phí bắt đầu ở mức <strong>x8</strong>, tối đa x1024.</p>
       </div>`;
   }
 
