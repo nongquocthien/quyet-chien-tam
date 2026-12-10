@@ -6,6 +6,53 @@ class SoundEngine {
     // Hiệu ứng bấm quay: 3 giây đầu của nhạc nền (assets/spin.mp3, cắt từ file gốc)
     this.spinAudio = null;
     this.spinVolume = 0.45;
+    // Nhạc nền: file gốc Thiện gửi (assets/nhac-nen.mp3, 165 giây, phát lặp)
+    this.bgmAudio = null;
+    this.bgmVolume = 0.4;
+    this.bgmDuckVolume = 0.15;
+    this.bgmDuckTimer = null;
+    this.musicEnabled = localStorage.getItem('qc_music') !== 'off';
+  }
+
+  initBgm() {
+    if (!this.bgmAudio) {
+      this.bgmAudio = new Audio('assets/nhac-nen.mp3');
+      this.bgmAudio.loop = true;
+      this.bgmAudio.preload = 'auto';
+      this.bgmAudio.volume = this.bgmVolume;
+    }
+    return this.bgmAudio;
+  }
+
+  // Nhạc nền chỉ phát sau lần chạm đầu tiên (mobile chặn autoplay).
+  startMusic() {
+    if (!this.musicEnabled) return;
+    try {
+      const a = this.initBgm();
+      if (a.paused) a.play().catch(() => {});
+    } catch (e) {}
+  }
+
+  toggleMusic() {
+    this.musicEnabled = !this.musicEnabled;
+    localStorage.setItem('qc_music', this.musicEnabled ? 'on' : 'off');
+    if (!this.musicEnabled) {
+      if (this.bgmAudio) this.bgmAudio.pause();
+      if (this.bgmDuckTimer) { clearTimeout(this.bgmDuckTimer); this.bgmDuckTimer = null; }
+    } else {
+      this.startMusic();
+    }
+    return this.musicEnabled;
+  }
+
+  duckBgm() {
+    if (!this.bgmAudio || this.bgmAudio.paused) return;
+    this.bgmAudio.volume = this.bgmDuckVolume;
+    if (this.bgmDuckTimer) clearTimeout(this.bgmDuckTimer);
+    this.bgmDuckTimer = setTimeout(() => {
+      if (this.bgmAudio && !this.bgmAudio.paused) this.bgmAudio.volume = this.bgmVolume;
+      this.bgmDuckTimer = null;
+    }, 3000);
   }
 
   initSpinAudio() {
@@ -18,8 +65,11 @@ class SoundEngine {
   }
 
   // Phát hiệu ứng quay 3 giây: phát lại từ đầu mỗi lần bấm quay.
+  // Hiệu ứng là 3 giây đầu của chính nhạc nền nên hạ nhạc nền xuống 0,15
+  // trong 3 giây cho khỏi chồng tiếng, rồi trả lại 0,4.
   playSpinEffect() {
     if (!this.enabled) return;
+    this.duckBgm();
     try {
       const a = this.initSpinAudio();
       a.pause();
@@ -40,6 +90,8 @@ class SoundEngine {
       this.spinAudio.pause();
       this.spinAudio.currentTime = 0;
     }
+    if (this.bgmDuckTimer) { clearTimeout(this.bgmDuckTimer); this.bgmDuckTimer = null; }
+    if (this.bgmAudio && !this.bgmAudio.paused) this.bgmAudio.volume = this.bgmVolume;
   }
 
   init() {
