@@ -104,6 +104,29 @@ Bảng trả sau cân (× cược, theo số cuộn liên tiếp 3/4/5/6):
 
 ## 4. Deploy
 
-- Đẩy lên repo tạm `nongquocthien/quyet-chien-tam` (nhánh main) qua GitHub API,
-  Vercel tự deploy → https://quyet-chien-tam.vercel.app/
-- (Ghi kết quả kiểm chứng live sau khi deploy tại đây.)
+- Đẩy lên repo tạm `nongquocthien/quyet-chien-tam` (nhánh main) qua GitHub API
+  (Contents API, 16 file đổi/thêm, không clone repo), Vercel tự deploy →
+  https://quyet-chien-tam.vercel.app/
+- **Sự cố deploy (10/12/2026, ~15:14–15:22 +07):** sau khi push xong 16 file
+  (commit cuối `d7fe3a7d`, 15:17), Vercel KHÔNG tự tạo deployment mới dù repo đã
+  nhận đủ commit — deployment mới nhất vẫn là bản cũ `5ee3f084` (15:09, bản
+  2-clean: lưới 74%, mua 17×). Đã kích hoạt deploy tay qua Vercel API
+  (`create_deployment`, target production, từ commit `d7fe3a7d`):
+  deployment `dpl_9FAAfuq3J61PUNPfT71SGgEAdyXY`, trạng thái **READY**,
+  alias `quyet-chien-tam.vercel.app`.
+- **Kiểm chứng live (sau deploy tay):**
+  - `GET /` → **200** (9.026 bytes).
+  - `js/config.js` trên live = bản đã cân: `GOLD_FRAME_CHANCE: 0.22`,
+    `BUY_FEATURE_COST_MULT: 75`, `FREE_MULTIPLIERS: [8, 16, 32, 64, 128, 256,
+    512, 1024]`, `BASE_MULTIPLIERS` nhân đôi tới x1024, payouts `0.0488…`,
+    `FREE_SPINS_EXTRA_PER_SCATTER: 2`. Tải file live về so byte-identical với
+    local, chạy mô phỏng trên chính file live: RTP tổng **92,80%** (100.000
+    ván, seed 12345 — khớp lần chạy local cùng seed).
+  - `css/style.css` trên live: `.winning`/`gold-frame`/`wild-cell` đều
+    `border: none`; khung `min(96vw, max(220px, calc((100dvh - 390px) * 0.87)))`.
+  - Assets trên live đều **200**: `nhac-nen.mp3`, `spin.mp3`, `wild.png`,
+    popups `02_THANG_LON` / `03_SIEU_THANG` / `04_NO_HU_SIEU_CAP`,
+    `man-cho.jpg`, `man-tong-thang.jpg`, `12_Bang_SCatter.png`.
+  - Chưa kiểm chứng chơi/quay thật trên trình duyệt (subagent không dùng được
+    trình duyệt live): cần Thiện hoặc agent trình duyệt mở link, bấm quay vài
+    ván, kiểm tra nhạc nền + popup thắng + khung không tràn trên iPhone thật.
