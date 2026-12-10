@@ -139,7 +139,7 @@ body {
   font-size: 16px;
   color: #c9995a;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease;
 }
 
 .mult-item.active-center {
@@ -189,6 +189,13 @@ body {
   letter-spacing: 0.5px;
   color: #fff6dc;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+  /* Hiện vào: trượt nhẹ từ trên + nảy scale, chỉ transform/opacity (GPU) */
+  animation: bannerPop 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes bannerPop {
+  from { transform: translateY(-8px) scale(0.9); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 /* Sân khấu bảng quay */
@@ -446,10 +453,17 @@ body {
   color: #fff6dc;
 }
 
-/* Có thắng: viền + số tiền sáng vàng rõ */
+/* Có thắng: viền + số tiền sáng vàng rõ; nảy nhẹ khi vừa có thắng (chỉ transform/opacity, GPU) */
 .win-board.has-win {
   border-color: #ffe270;
   box-shadow: 0 0 16px rgba(255, 200, 0, 0.8), 0 4px 14px rgba(0, 0, 0, 0.7), inset 0 1px 4px rgba(255, 215, 130, 0.5);
+  animation: winBoardPop 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes winBoardPop {
+  from { transform: scale(0.92); opacity: 0.6; }
+  60% { transform: scale(1.04); opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
 }
 
 .win-board.has-win .win-board-value {
@@ -676,17 +690,30 @@ body {
   100% { transform: translate(-50%, -95%) scale(1); opacity: 0; }
 }
 
-/* Modals */
+/* Modals — hiệu ứng hiện/ẩn chung: chỉ opacity (overlay) + transform/opacity
+   (thẻ bên trong, qua .show/.closing do js/main.js bật/tắt). Hiện ~0,3s,
+   ẩn ~0,25s. Không dùng backdrop-filter blur: vừa nặng GPU trên điện thoại
+   vừa giật trong lúc overlay đang mờ dần — nền tối rgba đã đủ che game. */
 .modal-overlay {
   position: absolute;
   inset: 0;
   background: rgba(10, 5, 2, 0.82);
-  backdrop-filter: blur(3px);
   z-index: 30;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 18px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+}
+
+.modal-overlay.closing {
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 .hidden {
@@ -702,6 +729,22 @@ body {
   padding: 20px;
   text-align: center;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+  /* Trạng thái chờ hiện: nhỏ + trồi nhẹ từ dưới, mờ — chỉ transform/opacity (GPU) */
+  transform: scale(0.92) translateY(10px);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s ease;
+  will-change: transform, opacity;
+}
+
+.modal-overlay.show .western-card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.modal-overlay.closing .western-card {
+  transform: scale(0.92) translateY(10px);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 .western-card h2 {
@@ -837,161 +880,84 @@ body {
   pointer-events: none;
 }
 
-/* Big Win Modal — màn TỔNG THẮNG giống ảnh mẫu: nền vàng kim sáng chói,
-   cao bồi ở giữa, xu vàng rơi, chữ TỔNG THẮNG + số tiền vàng to ở giữa,
-   nền game phía sau mờ đi. Chỉ animate transform/opacity (GPU). */
+/* Big Win Modal — màn TỔNG THẮNG dùng đúng ảnh Thiện gửi
+   (assets/ui/man-tong-thang.jpg, 756x1344, tỉ lệ 9:16): ảnh đã có sẵn
+   nữ cao bồi, chữ TỔNG THẮNG và nút THU THẬP — không vẽ thêm chữ hay
+   nút HTML đè lên, chỉ đè số tiền thật và 1 nút trong suốt phủ đúng
+   vùng nút THU THẬP trong ảnh. Chỉ animate transform/opacity (GPU). */
 .bigwin-overlay {
-  background:
-    radial-gradient(ellipse 90% 65% at 50% 42%, rgba(255, 246, 180, 0.95) 0%, rgba(255, 205, 60, 0.85) 32%, rgba(214, 140, 0, 0.72) 62%, rgba(60, 30, 0, 0.88) 100%);
-  backdrop-filter: blur(6px) brightness(0.75);
-  -webkit-backdrop-filter: blur(6px) brightness(0.75);
+  background: rgba(10, 5, 2, 0.72);
   overflow: hidden;
 }
 
-.bigwin-glow {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: 120vmin;
-  height: 120vmin;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(255, 255, 230, 0.95) 0%, rgba(255, 220, 90, 0.55) 35%, rgba(255, 200, 40, 0) 70%);
-  pointer-events: none;
-  animation: bigwinGlow 1.6s ease-in-out infinite alternate;
+/* Khung ảnh TỔNG THẮNG: phủ toàn màn thắng theo tỉ lệ gốc 9:16 (cover,
+   không méo); rộng vừa màn hình, cao không vượt màn hình. */
+.bigwin-board {
+  position: relative;
+  width: min(94vw, 380px, calc((100dvh - 36px) * 0.5625));
+  aspect-ratio: 9 / 16;
+  background: url('../assets/ui/man-tong-thang.jpg') center center / cover no-repeat #1a0f06;
+  border-radius: 14px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9), 0 0 30px rgba(255, 190, 0, 0.35);
+  animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  will-change: transform, opacity;
 }
 
-@keyframes bigwinGlow {
-  from { opacity: 0.75; }
-  to { opacity: 1; }
+/* Ẩn đi: thu nhỏ + mờ dần trong 0,25s, chỉ transform/opacity (GPU) */
+.bigwin-overlay.closing .bigwin-board {
+  transform: scale(0.85);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
 }
-
-/* Xu vàng rơi — vòng tròn vàng CSS, không ảnh ngoài */
-.bigwin-coins {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.bigwin-coins span {
-  position: absolute;
-  top: -8vh;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff8c0 0%, #ffd94d 35%, #e6a800 65%, #9a6a00 100%);
-  box-shadow: 0 0 12px rgba(255, 215, 0, 0.9), inset 0 0 6px rgba(255, 255, 255, 0.7);
-  animation: coinFall linear infinite;
-}
-
-@keyframes coinFall {
-  from { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-  to { transform: translateY(115vh) rotate(720deg); opacity: 0.9; }
-}
-
-.bigwin-coins span:nth-child(1)  { left: 4%;  width: 26px; height: 26px; animation-duration: 2.6s; animation-delay: 0s; }
-.bigwin-coins span:nth-child(2)  { left: 14%; width: 18px; height: 18px; animation-duration: 3.4s; animation-delay: 0.7s; }
-.bigwin-coins span:nth-child(3)  { left: 24%; width: 32px; height: 32px; animation-duration: 2.9s; animation-delay: 1.3s; }
-.bigwin-coins span:nth-child(4)  { left: 33%; width: 20px; height: 20px; animation-duration: 3.8s; animation-delay: 0.4s; }
-.bigwin-coins span:nth-child(5)  { left: 43%; width: 28px; height: 28px; animation-duration: 2.4s; animation-delay: 1.0s; }
-.bigwin-coins span:nth-child(6)  { left: 52%; width: 16px; height: 16px; animation-duration: 3.2s; animation-delay: 1.8s; }
-.bigwin-coins span:nth-child(7)  { left: 60%; width: 30px; height: 30px; animation-duration: 2.8s; animation-delay: 0.2s; }
-.bigwin-coins span:nth-child(8)  { left: 68%; width: 22px; height: 22px; animation-duration: 3.6s; animation-delay: 0.9s; }
-.bigwin-coins span:nth-child(9)  { left: 76%; width: 26px; height: 26px; animation-duration: 2.5s; animation-delay: 1.5s; }
-.bigwin-coins span:nth-child(10) { left: 84%; width: 18px; height: 18px; animation-duration: 3.1s; animation-delay: 0.5s; }
-.bigwin-coins span:nth-child(11) { left: 91%; width: 30px; height: 30px; animation-duration: 2.7s; animation-delay: 1.1s; }
-.bigwin-coins span:nth-child(12) { left: 8%;  width: 20px; height: 20px; animation-duration: 3.9s; animation-delay: 1.9s; }
-.bigwin-coins span:nth-child(13) { left: 47%; width: 24px; height: 24px; animation-duration: 3.0s; animation-delay: 2.1s; }
-.bigwin-coins span:nth-child(14) { left: 71%; width: 15px; height: 15px; animation-duration: 3.5s; animation-delay: 2.3s; }
 
 @keyframes popIn {
   from { transform: scale(0.5); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 
-.bigwin-card {
-  position: relative;
-  z-index: 2;
-  height: 100%;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-}
-
-/* Cao Bồi có sẵn trong game (assets/symbols/09_Cao_Boi.png) đứng giữa,
-   phía sau chữ — mờ dần ở chân như trong ảnh mẫu */
-.bigwin-cowboy {
-  height: min(58vh, 460px);
-  width: auto;
-  max-width: 92vw;
-  object-fit: cover;
-  object-position: top center;
-  border-radius: 18px;
-  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
-  mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
-  filter: drop-shadow(0 0 28px rgba(255, 200, 40, 0.95));
-  animation: bigwinCowboy 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes bigwinCowboy {
-  from { transform: scale(1); }
-  to { transform: scale(1.04); }
-}
-
-.bigwin-title {
-  margin-top: -118px;
-  position: relative;
-  font-size: clamp(44px, 13vw, 76px);
-  line-height: 1.05;
-  font-weight: 900;
-  letter-spacing: 1px;
-  background: linear-gradient(180deg, #fffbe0 0%, #ffe95e 30%, #ffb400 58%, #c47f00 82%, #ffe95e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  filter: drop-shadow(0 3px 0 #6b3d00) drop-shadow(0 6px 10px rgba(60, 30, 0, 0.65)) drop-shadow(0 0 26px rgba(255, 190, 0, 0.9));
-  white-space: nowrap;
-}
-
+/* Số tiền thắng thật: chữ vàng to, nằm ở vùng trống ngay dưới chữ
+   TỔNG THẮNG trong ảnh (chữ TỔNG THẮNG trong ảnh kết thúc ~41% chiều
+   cao), không đè lên mặt nhân vật; viền tối để đọc rõ trên nền quần
+   sáng của nhân vật. Giá trị do js/main.js showBigWinModal() ghi vào. */
 .bigwin-amount {
-  position: relative;
-  margin-top: 2px;
-  font-size: clamp(54px, 16vw, 92px);
+  position: absolute;
+  left: 50%;
+  top: 42.5%;
+  transform: translateX(-50%);
+  width: 92%;
+  text-align: center;
+  font-size: clamp(30px, 9vw, 46px);
   line-height: 1.1;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   background: linear-gradient(180deg, #fffbe0 0%, #ffe95e 30%, #ffb400 58%, #c47f00 82%, #ffe95e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
   filter: drop-shadow(0 3px 0 #6b3d00) drop-shadow(0 6px 10px rgba(60, 30, 0, 0.65)) drop-shadow(0 0 26px rgba(255, 190, 0, 0.9));
-  margin-bottom: 20px;
+  pointer-events: none;
 }
 
-/* Nút THU THẬP — bảng gỗ vàng như ảnh mẫu: nền gỗ nâu, viền vàng đôi,
-   chữ vàng nổi 3D, nằm dưới cùng; bấm vào thu tiền thắng rồi quay lại game. */
+/* Nút THU THẬP: trong suốt, không chữ, phủ đúng vùng nút THU THẬP
+   đã vẽ sẵn trong ảnh (bảng gỗ ~x 24–76%, y ~78.5–88.5% ảnh gốc);
+   bấm vào chỉ đóng màn và tiếp tục chơi — tiền đã cộng vào số dư
+   trong lúc cascade trước khi màn hiện nên không cộng trùng. */
 .bigwin-collect-btn {
-  position: relative;
-  margin-top: auto;
-  margin-bottom: 10px;
-  min-width: 210px;
-  padding: 13px 36px;
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  color: #ffe27a;
-  text-shadow: 0 2px 0 #4a2500, 0 0 14px rgba(255, 200, 40, 0.8);
-  background: linear-gradient(180deg, #9a6a2e 0%, #6b4213 48%, #7d5220 52%, #4a2c08 100%);
-  border: 3px solid #ffd94d;
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 2px #7a4d12, inset 0 2px 6px rgba(255, 230, 150, 0.55), inset 0 -3px 8px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 190, 0, 0.55);
+  position: absolute;
+  left: 24%;
+  width: 52%;
+  bottom: 11.5%;
+  height: 10%;
+  background: transparent;
+  border: none;
+  padding: 0;
   cursor: pointer;
 }
 
 .bigwin-collect-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 /* Paytable */

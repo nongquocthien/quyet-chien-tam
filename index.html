@@ -152,18 +152,14 @@
         </div>
       </div>
 
-      <!-- Modal Tổng Thắng (ảnh mẫu Thiện gửi: nền vàng chói, cao bồi ở giữa,
-           xu vàng rơi, chữ TỔNG THẮNG + số tiền thắng thật to ở giữa, nền game mờ sau) -->
+      <!-- Modal Tổng Thắng (ảnh Thiện gửi: assets/ui/man-tong-thang.jpg —
+           nữ cao bồi, chữ TỔNG THẮNG + nút THU THẬP đã in sẵn trong ảnh;
+           chỉ đè số tiền thắng thật lên vùng trống dưới chữ TỔNG THẮNG và
+           1 nút trong suốt phủ đúng vùng nút THU THẬP trong ảnh) -->
       <div id="modal-bigwin" class="modal-overlay bigwin-overlay hidden">
-        <div class="bigwin-glow" aria-hidden="true"></div>
-        <div class="bigwin-coins" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
-        <div class="bigwin-card">
-          <img class="bigwin-cowboy" src="assets/symbols/09_Cao_Boi.png" alt="Cao Bồi">
-          <div id="bigwin-title" class="bigwin-title">TỔNG THẮNG</div>
+        <div class="bigwin-board">
           <div id="bigwin-amount" class="bigwin-amount">0.00</div>
-          <button id="btn-bigwin-close" class="bigwin-collect-btn" type="button">THU THẬP</button>
+          <button id="btn-bigwin-close" class="bigwin-collect-btn" type="button" title="Thu thập" aria-label="Thu thập"></button>
         </div>
       </div>
 

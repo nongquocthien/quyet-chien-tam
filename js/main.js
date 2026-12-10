@@ -43,6 +43,7 @@
   const loadingPercentEl = document.getElementById('loading-percent');
   const LOADING_IMAGE_URLS = [
     'assets/ui/man-cho.jpg',
+    'assets/ui/man-tong-thang.jpg',
     ...Object.values(GAME_CONFIG.SYMBOLS).map((s) => s.img).filter(Boolean),
     'assets/ui/05_Nen_Game_Sa_Mac_Trong.png',
     'assets/ui/06_Bien_Go_He_So.png',
@@ -211,22 +212,43 @@
     winFloatEl.style.animation = '';
   }
 
+  // Hiệu ứng hiện/ẩn chung cho mọi modal (mua tính năng, bảng trả thưởng,
+  // TỔNG THẮNG): chỉ opacity (overlay) + transform/opacity (thẻ bên trong,
+  // qua CSS .show/.closing). Hiện ~0,3–0,4s, ẩn ~0,25s. Chỉ đổi cách hiện/ẩn,
+  // không đổi khi nào hiện/ẩn. SCATTER đã có sẵn cặp .show/.closing riêng
+  // nên tự hưởng luôn hiệu ứng mờ overlay này, không cần sửa thêm.
+  function showModal(modal) {
+    modal.classList.remove('hidden');
+    modal.classList.remove('closing');
+    void modal.offsetWidth; // reflow để transition hiện chạy lại từ đầu
+    modal.classList.add('show');
+  }
+
+  function hideModal(modal, done) {
+    modal.classList.remove('show');
+    modal.classList.add('closing');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+      modal.classList.remove('closing');
+      if (done) done();
+    }, 250);
+  }
+
   function showBigWinModal(amount) {
     return new Promise((resolve) => {
-      // Màn TỔNG THẮNG giống ảnh mẫu: tiêu đề cố định "TỔNG THẮNG",
-      // số tiền là số thắng thật của ván (không ₫, 2 số thập phân như "64.22").
-      document.getElementById('bigwin-title').textContent = 'TỔNG THẮNG';
+      // Màn TỔNG THẮNG dùng ảnh man-tong-thang.jpg (chữ TỔNG THẮNG + nút
+      // THU THẬP đã in sẵn trong ảnh): chỉ ghi số tiền thắng thật của ván
+      // vào #bigwin-amount (dấu phẩy hàng nghìn, 2 số thập phân, không ₫).
       document.getElementById('bigwin-amount').textContent =
         amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const modal = document.getElementById('modal-bigwin');
-      modal.classList.remove('hidden');
+      showModal(modal);
       soundFX.playBigWin();
 
       const closeBtn = document.getElementById('btn-bigwin-close');
       const handler = () => {
-        modal.classList.add('hidden');
+        hideModal(modal, resolve);
         closeBtn.removeEventListener('click', handler);
-        resolve();
       };
       closeBtn.addEventListener('click', handler);
 
@@ -564,9 +586,9 @@
   const buyModal = document.getElementById('modal-buy');
   document.getElementById('btn-buy-feature').addEventListener('click', () => {
     if (state.isSpinning || state.freeSpins > 0) return;
-    buyModal.classList.remove('hidden');
+    showModal(buyModal);
   });
-  document.getElementById('btn-buy-cancel').addEventListener('click', () => buyModal.classList.add('hidden'));
+  document.getElementById('btn-buy-cancel').addEventListener('click', () => hideModal(buyModal));
   document.getElementById('btn-buy-confirm').addEventListener('click', () => {
     const cost = +(currentBet() * GAME_CONFIG.BUY_FEATURE_COST_MULT).toFixed(2);
     if (state.balance < cost) {
@@ -575,14 +597,14 @@
     }
     state.balance = +(state.balance - cost).toFixed(2);
     saveBalance();
-    buyModal.classList.add('hidden');
+    hideModal(buyModal);
     doSpin(true);
   });
 
   // Paytable Modal
   const paytableModal = document.getElementById('modal-paytable');
-  document.getElementById('btn-menu').addEventListener('click', () => paytableModal.classList.remove('hidden'));
-  document.getElementById('btn-paytable-close').addEventListener('click', () => paytableModal.classList.add('hidden'));
+  document.getElementById('btn-menu').addEventListener('click', () => showModal(paytableModal));
+  document.getElementById('btn-paytable-close').addEventListener('click', () => hideModal(paytableModal));
 
   // Khởi tạo game — CHỈ chạy sau khi màn chờ preload đủ 100%
   // (enterGame() gọi sau khi màn chờ mờ dần), không chạy ngay khi tải trang.
