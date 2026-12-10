@@ -14,12 +14,15 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .viewport-wrapper {
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -27,12 +30,11 @@ body {
 
 .game-container {
   position: relative;
-  width: min(100vw, 430px);
-  height: min(100vh, 764px);
-  aspect-ratio: 9 / 16;
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -51,10 +53,71 @@ body {
 .multiplier-header {
   position: relative;
   z-index: 5;
-  padding-top: 20px;
+  flex-shrink: 0;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* Hàng nút nhạc/hiệu ứng phía trên biển gỗ */
+.header-toggles {
+  width: 92%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.header-toggles .sound-toggle {
+  position: static;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+}
+
+/* Biển gỗ treo xích Thiện gửi làm nền thanh hệ số; số thật của game đè lên đúng vị trí chữ cũ */
+.multiplier-sign {
+  position: relative;
+  width: 94%;
+  max-width: 400px;
+  aspect-ratio: 800 / 283;
+  margin: 0 auto;
+}
+
+.mult-sign-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.multiplier-sign > .mult-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 17px;
+}
+
+.multiplier-sign > .mult-slot-1 { left: 13.6%; top: 45.9%; }
+.multiplier-sign > .mult-slot-2 { left: 30.1%; top: 60.4%; }
+.multiplier-sign > .mult-slot-4 { left: 69.5%; top: 59%; }
+.multiplier-sign > .mult-slot-5 { left: 85.2%; top: 47.3%; }
+
+.multiplier-sign > .mult-item.active-center {
+  left: 50%;
+  top: 63.3%;
+  transform: translate(-50%, -50%) scale(1.1);
+  font-size: 30px;
+}
+
+.multiplier-sign > .mult-item.lit {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.multiplier-sign > .mult-item.active-center.lit {
+  transform: translate(-50%, -50%) scale(1.1);
 }
 
 .multiplier-board {
@@ -133,6 +196,7 @@ body {
   position: relative;
   z-index: 4;
   flex: 1;
+  min-height: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -141,7 +205,8 @@ body {
 
 .reel-frame-wrapper {
   position: relative;
-  width: 96%;
+  width: min(96%, calc((100vh - 390px) * 0.87));
+  width: min(96%, calc((100dvh - 390px) * 0.87));
   aspect-ratio: 3 / 3.45;
   display: flex;
   justify-content: center;
@@ -161,9 +226,9 @@ body {
 .reel-grid {
   position: relative;
   z-index: 2;
-  width: 84%;
-  height: 67%;
-  margin-top: -10%;
+  width: 58%;
+  height: 44%;
+  margin-top: 3%;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 3px;
@@ -171,12 +236,27 @@ body {
 }
 
 .reel-col {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 3px;
   height: 100%;
   overflow: hidden;
+  transform: translateZ(0); /* layer riêng cho GPU, cuộn không repaint lưới */
+}
+
+/* Dải cuộn khi quay: trượt bằng translate3d (GPU, chỉ transform/opacity) */
+.reel-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .symbol-cell {
@@ -205,50 +285,37 @@ body {
   box-shadow: 0 0 10px rgba(255, 215, 0, 0.75), inset 0 0 8px rgba(255, 230, 120, 0.6);
 }
 
-/* Biểu tượng WILD */
-.wild-badge {
-  width: 92%;
-  height: 92%;
-  border-radius: 10px;
-  background: radial-gradient(circle at 30% 25%, #fff5a8, #f59e0b 55%, #92400e 100%);
-  border: 2px solid #fff099;
+/* Biểu tượng WILD — ảnh Thiện gửi (ngôi sao vàng + súng lục, chữ WILD đỏ) */
+.symbol-cell.wild-cell {
+  background: radial-gradient(circle, rgba(255, 215, 64, 0.35), rgba(120, 60, 0, 0.25) 75%);
+  border: 2px solid #ffd700;
   box-shadow: 0 0 14px rgba(255, 200, 40, 0.9);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  font-weight: 900;
-  color: #451a03;
-  text-shadow: 0 1px 0 #fef08a;
-  font-size: 13px;
-  letter-spacing: 0.5px;
 }
 
-.wild-badge .wild-star {
-  font-size: 16px;
-  line-height: 1;
+.wild-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
 }
 
-/* Animation quay & thắng */
-.reel-col.spinning .symbol-cell {
-  animation: spinBlur 0.14s linear infinite;
-}
-
-@keyframes spinBlur {
-  0% { transform: translateY(-6px); filter: blur(1.5px); opacity: 0.8; }
-  50% { transform: translateY(6px); filter: blur(2px); opacity: 0.95; }
-  100% { transform: translateY(-6px); filter: blur(1.5px); opacity: 0.8; }
-}
-
+/* Animation thắng: chỉ transform + opacity (GPU) + box-shadow tĩnh, không filter nặng */
 .symbol-cell.winning {
   animation: winPulse 0.45s ease-in-out infinite alternate;
-  background: radial-gradient(circle, rgba(255, 215, 64, 0.45), transparent 70%);
+  background: radial-gradient(circle, rgba(255, 215, 64, 0.55), rgba(255, 140, 0, 0.28) 70%);
+  border: 2px solid #ffe270;
+  box-shadow: 0 0 16px rgba(255, 200, 0, 0.95), 0 0 34px rgba(255, 140, 0, 0.65), inset 0 0 12px rgba(255, 230, 120, 0.85);
   z-index: 5;
+  will-change: transform, opacity;
+}
+
+.symbol-cell.winning img {
+  transform: scale(1.06);
 }
 
 @keyframes winPulse {
-  from { transform: scale(1); filter: brightness(1.1); }
-  to { transform: scale(1.13); filter: brightness(1.45) drop-shadow(0 0 10px #ffd700); }
+  from { transform: scale(1); opacity: 0.92; }
+  to { transform: scale(1.13); opacity: 1; }
 }
 
 .symbol-cell.exploding {
@@ -265,11 +332,67 @@ body {
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Nút Tính Năng Mua */
+/* Nút Tính Năng Mua: hàng riêng dưới khung quay, không đè lên khung */
+.buy-row {
+  position: relative;
+  z-index: 6;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 10px;
+}
+
+/* Hàng nút Tính Năng Mua (tên class trong HTML): phải, chip giá 17x */
+.buy-feature-row {
+  position: relative;
+  z-index: 6;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+}
+
+.buy-price-chip {
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffe270;
+  background: rgba(34, 24, 16, 0.78);
+  border: 1px solid rgba(222, 175, 92, 0.45);
+  border-radius: 10px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+/* Hàng nút Tính Năng Mua (đang dùng): nút + chip giá 17x cược, căn giữa dưới bảng quay */
+.buy-feature-row {
+  position: relative;
+  z-index: 6;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 2px 0 6px;
+}
+
+/* Chip giá mua: 17x cược */
+.buy-price-chip {
+  background: linear-gradient(180deg, rgba(110, 61, 30, 0.92), rgba(63, 31, 13, 0.92));
+  border: 1.5px solid #d49b4b;
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffe270;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
 .buy-feature-btn {
-  position: absolute;
-  right: 6px;
-  bottom: 14%;
   width: 112px;
   background: none;
   border: none;
@@ -292,39 +415,80 @@ body {
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
 }
 
-/* Tổng thắng overlay lên khung dưới */
-.total-win-bar {
+/* Bảng THẮNG: số tiền thắng của lượt quay hiện tại, giữa dưới lưới quay */
+.win-board {
   position: relative;
   z-index: 6;
-  margin: -34px auto 4px;
+  margin: -30px auto 2px;
   display: flex;
   align-items: baseline;
   justify-content: center;
   gap: 8px;
+  min-width: 180px;
+  padding: 4px 18px;
+  background: linear-gradient(180deg, rgba(110, 61, 30, 0.92), rgba(63, 31, 13, 0.92));
+  border: 2px solid #d49b4b;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), inset 0 1px 4px rgba(255, 215, 130, 0.35);
   text-shadow: 0 2px 4px #1f0a00;
 }
 
-.total-win-label {
-  font-size: 12px;
-  font-weight: 800;
-  color: #f9d889;
-  letter-spacing: 0.5px;
+.win-board-label {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffe270;
+  letter-spacing: 1px;
 }
 
-.total-win-value {
-  font-size: 20px;
+.win-board-value {
+  font-size: 22px;
   font-weight: 900;
   color: #fff6dc;
 }
 
-/* Thanh 3 ô thông số */
+/* Có thắng: viền + số tiền sáng vàng rõ */
+.win-board.has-win {
+  border-color: #ffe270;
+  box-shadow: 0 0 16px rgba(255, 200, 0, 0.8), 0 4px 14px rgba(0, 0, 0, 0.7), inset 0 1px 4px rgba(255, 215, 130, 0.5);
+}
+
+.win-board.has-win .win-board-value {
+  color: #ffe270;
+  text-shadow: 0 0 12px rgba(255, 180, 0, 0.9);
+}
+
+/* Tổng Thắng: chỉ còn số tiền, đặt trong plaque TỔNG THẮNG của khung
+   (chữ TỔNG THẮNG đã in sẵn trong ảnh khung, bên trái plaque) */
+.total-win-bar {
+  position: absolute;
+  left: 48%;
+  top: 90.5%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  text-shadow: 0 2px 4px #1f0a00;
+  pointer-events: none;
+}
+
+.total-win-value {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff6dc;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Thanh 3 ô thông số: Ví / Cược / Thắng — nhãn + số, không tràn, không che nhau */
 .stats-bar {
   position: relative;
   z-index: 6;
+  flex-shrink: 0;
   width: 92%;
   margin: 0 auto 6px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -332,99 +496,126 @@ body {
   background: rgba(34, 24, 16, 0.78);
   border: 1px solid rgba(222, 175, 92, 0.45);
   border-radius: 14px;
-  padding: 5px 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #f9d889;
+  white-space: nowrap;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  font-weight: 700;
+  gap: 4px;
+}
+
+.stat-text {
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff6dc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-icon {
   font-size: 13px;
 }
 
-.win-badge {
-  background: linear-gradient(180deg, #ffe073, #c98614);
-  color: #2b1300;
-  font-size: 9px;
-  font-weight: 900;
-  padding: 2px 4px;
-  border-radius: 6px;
-}
-
-/* Thanh điều khiển dưới cùng */
+/* Thanh điều khiển dưới cùng — cụm nút quay (ảnh Thiện gửi: cum-nut-quay.jpg) */
 .controls-bar {
   position: relative;
   z-index: 6;
-  padding: 6px 12px 16px;
+  flex-shrink: 0;
+  padding: 6px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
+/* Nút ảnh chung: nền trong suốt, ảnh tự mang hình nút */
 .ctrl-btn {
-  background: rgba(15, 25, 20, 0.65);
-  border: 2px solid #eab308;
-  color: #facc15;
+  background: transparent;
+  border: none;
+  padding: 0;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: transform 0.12s ease, filter 0.15s ease;
 }
 
+.ctrl-btn:active {
+  transform: scale(0.92);
+}
+
+.ctrl-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* TURBO / AUTO: ảnh đã gồm cả chữ, cần đủ lớn để đọc rõ */
 .circle-btn {
-  width: 44px;
-  height: 44px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
 }
 
 .circle-btn.active {
-  background: #ca8a04;
-  color: #1c1002;
-  box-shadow: 0 0 14px #facc15;
+  background: transparent;
+  filter: drop-shadow(0 0 10px #facc15) brightness(1.3);
 }
 
-.ctrl-icon {
-  font-size: 15px;
-  line-height: 1;
-}
-
-.ctrl-label {
-  font-size: 8px;
-  font-weight: 800;
-  margin-top: 2px;
-}
-
+/* Nút − / + chỉnh cược */
 .round-outline {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  font-size: 20px;
-  font-weight: 700;
 }
 
+/* Nút quay gỗ lớn ở giữa — to, rõ */
 .spin-btn {
-  width: 78px;
-  height: 78px;
+  position: relative;
+  width: 108px;
+  height: 108px;
+  border: none;
   border-radius: 50%;
-  border: 3px solid #d49b4b;
-  background: radial-gradient(circle at 35% 30%, #8a4b25, #47210c 80%);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), inset 0 0 12px rgba(255, 205, 95, 0.4);
+  background: transparent;
+  padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: transform 0.12s ease;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
 }
 
 .spin-btn:active {
   transform: scale(0.93);
 }
 
-.spin-btn.spinning .spin-arrows {
+.spin-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.spin-btn.spinning .spin-img {
   animation: rotateArrows 0.6s linear infinite;
 }
 
@@ -433,18 +624,26 @@ body {
   to { transform: rotate(360deg); }
 }
 
-.spin-arrows {
-  font-size: 36px;
-  font-weight: 900;
-  color: #ffe270;
-  text-shadow: 0 0 10px rgba(255, 196, 0, 0.8);
-  display: inline-block;
+/* Mũi tên ↻ cũ đã thay bằng ảnh gỗ — giữ thẻ trong DOM cho main.js, ẩn hẳn */
+.spin-btn .spin-arrows {
+  display: none;
+}
+
+/* Bộ đếm Free Spin phủ lên giữa nút quay gỗ */
+.spin-btn .spin-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .spin-fs-counter {
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   color: #ffe270;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.9), 0 0 6px rgba(255, 196, 0, 0.8);
 }
 
 .menu-btn {
@@ -560,31 +759,239 @@ body {
   border: 1px solid #8d6e63;
 }
 
-/* Big Win Modal */
-.bigwin-card {
-  text-align: center;
-  animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+/* Bảng chúc mừng SCATTER (ảnh Thiện gửi: assets/ui/bang-scatter.jpg) */
+.scatter-overlay {
+  background: rgba(10, 5, 2, 0.72);
+  z-index: 40;
 }
+
+/* Hiệu ứng hiện/ẩn: chỉ transform + opacity (GPU), không filter nặng */
+.scatter-board {
+  position: relative;
+  width: min(92%, 360px);
+  will-change: transform, opacity;
+  transform: scale(0.6);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s ease;
+}
+
+.scatter-overlay.show .scatter-board {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.scatter-overlay.closing .scatter-board {
+  transform: scale(0.85);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.scatter-board-img {
+  width: 100%;
+  display: block;
+  border-radius: 14px;
+}
+
+/* Nút BẮT ĐẦU (đã vẽ sẵn trong ảnh): vùng trong suốt phủ đúng plaque dưới cùng */
+.scatter-start-btn {
+  position: absolute;
+  left: 29%;
+  width: 42%;
+  bottom: 8%;
+  height: 13%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Số thật của game đè lên bảng SCATTER (số lượt + hệ số khởi điểm FS) */
+.scatter-spins {
+  position: absolute;
+  left: 50%;
+  top: 39%;
+  transform: translateX(-50%);
+  width: 92%;
+  text-align: center;
+  color: #ffd76a;
+  font-weight: 900;
+  line-height: 1.08;
+  text-shadow: 0 2px 0 #7a2d00, 0 0 14px rgba(255, 170, 0, 0.7);
+  pointer-events: none;
+}
+
+.scatter-spins span {
+  display: block;
+  font-size: 30px;
+}
+
+.scatter-mult {
+  position: absolute;
+  left: 50%;
+  top: 70.5%;
+  transform: translate(-50%, -50%);
+  color: #4a2400;
+  font-size: 38px;
+  font-weight: 900;
+  text-shadow: 0 2px 0 rgba(255, 220, 120, 0.85), 0 0 12px rgba(255, 200, 80, 0.6);
+  pointer-events: none;
+}
+
+/* Big Win Modal — màn TỔNG THẮNG giống ảnh mẫu: nền vàng kim sáng chói,
+   cao bồi ở giữa, xu vàng rơi, chữ TỔNG THẮNG + số tiền vàng to ở giữa,
+   nền game phía sau mờ đi. Chỉ animate transform/opacity (GPU). */
+.bigwin-overlay {
+  background:
+    radial-gradient(ellipse 90% 65% at 50% 42%, rgba(255, 246, 180, 0.95) 0%, rgba(255, 205, 60, 0.85) 32%, rgba(214, 140, 0, 0.72) 62%, rgba(60, 30, 0, 0.88) 100%);
+  backdrop-filter: blur(6px) brightness(0.75);
+  -webkit-backdrop-filter: blur(6px) brightness(0.75);
+  overflow: hidden;
+}
+
+.bigwin-glow {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 120vmin;
+  height: 120vmin;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 255, 230, 0.95) 0%, rgba(255, 220, 90, 0.55) 35%, rgba(255, 200, 40, 0) 70%);
+  pointer-events: none;
+  animation: bigwinGlow 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes bigwinGlow {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+
+/* Xu vàng rơi — vòng tròn vàng CSS, không ảnh ngoài */
+.bigwin-coins {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bigwin-coins span {
+  position: absolute;
+  top: -8vh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8c0 0%, #ffd94d 35%, #e6a800 65%, #9a6a00 100%);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.9), inset 0 0 6px rgba(255, 255, 255, 0.7);
+  animation: coinFall linear infinite;
+}
+
+@keyframes coinFall {
+  from { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  to { transform: translateY(115vh) rotate(720deg); opacity: 0.9; }
+}
+
+.bigwin-coins span:nth-child(1)  { left: 4%;  width: 26px; height: 26px; animation-duration: 2.6s; animation-delay: 0s; }
+.bigwin-coins span:nth-child(2)  { left: 14%; width: 18px; height: 18px; animation-duration: 3.4s; animation-delay: 0.7s; }
+.bigwin-coins span:nth-child(3)  { left: 24%; width: 32px; height: 32px; animation-duration: 2.9s; animation-delay: 1.3s; }
+.bigwin-coins span:nth-child(4)  { left: 33%; width: 20px; height: 20px; animation-duration: 3.8s; animation-delay: 0.4s; }
+.bigwin-coins span:nth-child(5)  { left: 43%; width: 28px; height: 28px; animation-duration: 2.4s; animation-delay: 1.0s; }
+.bigwin-coins span:nth-child(6)  { left: 52%; width: 16px; height: 16px; animation-duration: 3.2s; animation-delay: 1.8s; }
+.bigwin-coins span:nth-child(7)  { left: 60%; width: 30px; height: 30px; animation-duration: 2.8s; animation-delay: 0.2s; }
+.bigwin-coins span:nth-child(8)  { left: 68%; width: 22px; height: 22px; animation-duration: 3.6s; animation-delay: 0.9s; }
+.bigwin-coins span:nth-child(9)  { left: 76%; width: 26px; height: 26px; animation-duration: 2.5s; animation-delay: 1.5s; }
+.bigwin-coins span:nth-child(10) { left: 84%; width: 18px; height: 18px; animation-duration: 3.1s; animation-delay: 0.5s; }
+.bigwin-coins span:nth-child(11) { left: 91%; width: 30px; height: 30px; animation-duration: 2.7s; animation-delay: 1.1s; }
+.bigwin-coins span:nth-child(12) { left: 8%;  width: 20px; height: 20px; animation-duration: 3.9s; animation-delay: 1.9s; }
+.bigwin-coins span:nth-child(13) { left: 47%; width: 24px; height: 24px; animation-duration: 3.0s; animation-delay: 2.1s; }
+.bigwin-coins span:nth-child(14) { left: 71%; width: 15px; height: 15px; animation-duration: 3.5s; animation-delay: 2.3s; }
 
 @keyframes popIn {
   from { transform: scale(0.5); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 
+.bigwin-card {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+/* Cao Bồi có sẵn trong game (assets/symbols/09_Cao_Boi.png) đứng giữa,
+   phía sau chữ — mờ dần ở chân như trong ảnh mẫu */
+.bigwin-cowboy {
+  height: min(58vh, 460px);
+  width: auto;
+  max-width: 92vw;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 18px;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
+  filter: drop-shadow(0 0 28px rgba(255, 200, 40, 0.95));
+  animation: bigwinCowboy 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes bigwinCowboy {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+
 .bigwin-title {
-  font-size: 34px;
+  margin-top: -118px;
+  position: relative;
+  font-size: clamp(44px, 13vw, 76px);
+  line-height: 1.05;
   font-weight: 900;
-  color: #ffe270;
-  text-shadow: 0 0 22px #ff8c00, 0 4px 6px #000;
-  margin-bottom: 8px;
+  letter-spacing: 1px;
+  background: linear-gradient(180deg, #fffbe0 0%, #ffe95e 30%, #ffb400 58%, #c47f00 82%, #ffe95e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #6b3d00) drop-shadow(0 6px 10px rgba(60, 30, 0, 0.65)) drop-shadow(0 0 26px rgba(255, 190, 0, 0.9));
+  white-space: nowrap;
 }
 
 .bigwin-amount {
-  font-size: 40px;
+  position: relative;
+  margin-top: 2px;
+  font-size: clamp(54px, 16vw, 92px);
+  line-height: 1.1;
   font-weight: 900;
-  color: #ffffff;
-  text-shadow: 0 0 16px #ffd700, 0 4px 8px #000;
-  margin-bottom: 18px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fffbe0 0%, #ffe95e 30%, #ffb400 58%, #c47f00 82%, #ffe95e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #6b3d00) drop-shadow(0 6px 10px rgba(60, 30, 0, 0.65)) drop-shadow(0 0 26px rgba(255, 190, 0, 0.9));
+  margin-bottom: 20px;
+}
+
+/* Nút THU THẬP — bảng gỗ vàng như ảnh mẫu: nền gỗ nâu, viền vàng đôi,
+   chữ vàng nổi 3D, nằm dưới cùng; bấm vào thu tiền thắng rồi quay lại game. */
+.bigwin-collect-btn {
+  position: relative;
+  margin-top: auto;
+  margin-bottom: 10px;
+  min-width: 210px;
+  padding: 13px 36px;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #ffe27a;
+  text-shadow: 0 2px 0 #4a2500, 0 0 14px rgba(255, 200, 40, 0.8);
+  background: linear-gradient(180deg, #9a6a2e 0%, #6b4213 48%, #7d5220 52%, #4a2c08 100%);
+  border: 3px solid #ffd94d;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px #7a4d12, inset 0 2px 6px rgba(255, 230, 150, 0.55), inset 0 -3px 8px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 190, 0, 0.55);
+  cursor: pointer;
+}
+
+.bigwin-collect-btn:active {
+  transform: scale(0.96);
 }
 
 /* Paytable */
@@ -659,4 +1066,68 @@ body {
   padding: 10px;
   line-height: 1.5;
   color: #ead7bc;
+}
+
+/* Màn chờ: nền ảnh nữ cao bồi ở cửa saloon Thiện gửi (assets/ui/man-cho.jpg),
+   phủ toàn màn (cover, không méo); thanh tải + % vàng/gỗ ở dưới màn hình */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(10, 5, 2, 0.6) 100%),
+    url('../assets/ui/man-cho.jpg') center center / cover no-repeat #1a0f06;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+  transition: opacity 0.45s ease;
+}
+
+.loading-screen.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-panel {
+  width: min(80%, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.loading-label {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #ffe270;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(255, 180, 0, 0.7);
+}
+
+.loading-bar {
+  width: 100%;
+  height: 16px;
+  background: rgba(20, 12, 6, 0.85);
+  border: 2px solid #d49b4b;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), inset 0 2px 5px rgba(0, 0, 0, 0.8);
+}
+
+.loading-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(180deg, #ffe270 0%, #ffb400 55%, #c47f00 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.loading-percent {
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #ffe270;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(255, 180, 0, 0.7);
 }

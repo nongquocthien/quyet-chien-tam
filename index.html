@@ -2,30 +2,42 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0907" />
   <title>Quyết Chiến Tiền Thưởng - 3600 Đường</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <!-- Màn chờ: nền ảnh nữ cao bồi ở cửa saloon Thiện gửi, thanh tải chạy theo
+       tiến độ preload thật (js/main.js), đủ 100% mới vào game -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-label="Đang tải game">
+    <div class="loading-panel">
+      <div class="loading-label">ĐANG TẢI...</div>
+      <div class="loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loading-bar">
+        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      </div>
+      <div class="loading-percent" id="loading-percent">0%</div>
+    </div>
+  </div>
+
   <div class="viewport-wrapper">
     <div id="game-container" class="game-container">
       <!-- Ảnh nền sa mạc & bàn cược -->
       <img src="assets/ui/05_Nen_Game_Sa_Mac_Trong.png" alt="Nền game" class="bg-image" />
 
-      <!-- Thanh hệ số nhân trên cùng -->
+      <!-- Thanh hệ số nhân trên cùng: biển gỗ treo xích Thiện gửi, số thật của game -->
       <header class="multiplier-header">
-        <div class="chains">
-          <span class="chain left"></span>
-          <span class="chain right"></span>
-        </div>
-        <div class="multiplier-board">
-          <div class="mult-item" data-mult="2">x2</div>
-          <div class="mult-item" data-mult="3">x3</div>
-          <div class="mult-item active-center" id="current-mult-badge">x1</div>
-          <div class="mult-item" data-mult="6">x6</div>
-          <div class="mult-item" data-mult="10">x10</div>
+        <div class="header-toggles">
           <button id="btn-music" class="sound-toggle music-toggle" title="Bật/Tắt nhạc nền">🎵</button>
           <button id="btn-sound" class="sound-toggle" title="Bật/Tắt âm thanh">🔊</button>
+        </div>
+        <div class="multiplier-sign">
+          <img src="assets/ui/06_Bien_Go_He_So.png" alt="Biển hệ số" class="mult-sign-img" />
+          <div class="mult-item mult-slot-1" data-mult="2">x2</div>
+          <div class="mult-item mult-slot-2" data-mult="3">x3</div>
+          <div class="mult-item active-center" id="current-mult-badge">x1</div>
+          <div class="mult-item mult-slot-4" data-mult="6">x6</div>
+          <div class="mult-item mult-slot-5" data-mult="10">x10</div>
         </div>
       </header>
 
@@ -43,61 +55,86 @@
           </div>
           <!-- Lớp hiển thị số tiền thắng bay lên -->
           <div id="win-popup-float" class="win-popup-float hidden"></div>
-        </div>
 
-        <!-- Nút Tính Năng Mua -->
+          <!-- Tổng Thắng: chỉ giữ số tiền, đặt trong plaque TỔNG THẮNG của khung
+               (chữ TỔNG THẮNG đã in sẵn trong ảnh khung, bên trái plaque) -->
+          <section class="total-win-bar">
+            <span class="total-win-value" id="total-win-value">0.00</span>
+          </section>
+        </div>
+      </main>
+
+      <!-- Hàng nút Tính Năng Mua: hàng riêng dưới bảng quay, không đè khung hay súng -->
+      <div class="buy-feature-row">
         <button id="btn-buy-feature" class="buy-feature-btn" title="Mua Vòng Quay Miễn Phí (17x cược)">
           <img src="assets/ui/03_Nut_Tinh_Nang_Mua.png" alt="Tính Năng Mua" />
         </button>
-      </main>
+        <span class="buy-price-chip">17× CƯỢC</span>
+      </div>
 
-      <!-- Hiển thị Tổng Thắng -->
-      <section class="total-win-bar">
-        <span class="total-win-label" id="total-win-label">TỔNG THẮNG</span>
-        <span class="total-win-value" id="total-win-value">0.00</span>
+      <!-- Bảng THẮNG: số tiền thắng của lượt quay hiện tại -->
+      <section id="win-board" class="win-board">
+        <span class="win-board-label" id="win-board-label">THẮNG</span>
+        <span class="win-board-value" id="win-board-value">₫0.00</span>
       </section>
 
       <!-- Thanh 3 ô thông số: Ví / Cược / Thắng -->
       <section class="stats-bar">
         <div class="stat-pill">
-          <span class="stat-icon">💳</span>
+          <span class="stat-label"><span class="stat-icon">💳</span> VÍ</span>
           <span id="balance-value" class="stat-text">₫1,000.00</span>
         </div>
         <div class="stat-pill">
-          <span class="stat-icon">🪙</span>
+          <span class="stat-label"><span class="stat-icon">🪙</span> CƯỢC</span>
           <span id="bet-value" class="stat-text">₫0.40</span>
         </div>
         <div class="stat-pill">
-          <span class="stat-icon win-badge">WIN</span>
+          <span class="stat-label"><span class="stat-icon">🏆</span> THẮNG</span>
           <span id="last-win-value" class="stat-text">₫0.00</span>
         </div>
       </section>
 
-      <!-- Cụm nút điều khiển quay -->
+      <!-- Cụm nút điều khiển quay (ảnh Thiện gửi: assets/ui/cum-nut-quay.jpg, tách 07–11) -->
       <footer class="controls-bar">
         <button id="btn-turbo" class="ctrl-btn circle-btn" title="Chế độ Quay Nhanh">
-          <span class="ctrl-icon">⚡</span>
-          <span class="ctrl-label">TURBO</span>
+          <img src="assets/ui/07_Nut_Turbo.png" alt="TURBO" />
         </button>
 
-        <button id="btn-bet-down" class="ctrl-btn round-outline" title="Giảm cược">−</button>
+        <button id="btn-bet-down" class="ctrl-btn round-outline" title="Giảm cược">
+          <img src="assets/ui/08_Nut_Tru.png" alt="Giảm cược" />
+        </button>
 
         <button id="btn-spin" class="spin-btn" title="Quay (Space)">
+          <img class="spin-img" src="assets/ui/09_Nut_Quay_Go.png" alt="Quay" />
           <div class="spin-inner">
             <span id="spin-icon-arrows" class="spin-arrows">↻</span>
             <span id="spin-fs-counter" class="spin-fs-counter hidden">10</span>
           </div>
         </button>
 
-        <button id="btn-bet-up" class="ctrl-btn round-outline" title="Tăng cược">+</button>
+        <button id="btn-bet-up" class="ctrl-btn round-outline" title="Tăng cược">
+          <img src="assets/ui/10_Nut_Cong.png" alt="Tăng cược" />
+        </button>
 
         <button id="btn-auto" class="ctrl-btn circle-btn" title="Quay Tự Động">
-          <span class="ctrl-icon">▶</span>
-          <span class="ctrl-label">AUTO</span>
+          <img src="assets/ui/11_Nut_Auto.png" alt="AUTO" />
         </button>
 
         <button id="btn-menu" class="menu-btn" title="Bảng trả thưởng & Luật chơi">☰</button>
       </footer>
+
+      <!-- Modal Chúc Mừng trúng SCATTER: bảng Thiện gửi, số thật của game -->
+      <div id="modal-scatter" class="modal-overlay scatter-overlay hidden" role="dialog" aria-label="Chúc mừng vòng quay miễn phí">
+        <div class="scatter-board">
+          <img src="assets/ui/12_Bang_SCatter.png" alt="Chúc mừng vòng quay miễn phí" class="scatter-board-img" />
+          <div class="scatter-spins">
+            <span id="scatter-spins-text">10 VÒNG QUAY</span>
+            <span>MIỄN PHÍ</span>
+          </div>
+          <div class="scatter-mult"><span id="scatter-mult-text">x3</span></div>
+          <button id="btn-scatter-start" class="scatter-start-btn" type="button" title="Bắt đầu vòng quay miễn phí" aria-label="Bắt đầu vòng quay miễn phí"></button>
+        </div>
+      </div>
 
       <!-- Modal Mua Tính Năng -->
       <div id="modal-buy" class="modal-overlay hidden">
@@ -115,12 +152,18 @@
         </div>
       </div>
 
-      <!-- Modal Thắng Lớn / Nổ Hũ -->
-      <div id="modal-bigwin" class="modal-overlay hidden">
+      <!-- Modal Tổng Thắng (ảnh mẫu Thiện gửi: nền vàng chói, cao bồi ở giữa,
+           xu vàng rơi, chữ TỔNG THẮNG + số tiền thắng thật to ở giữa, nền game mờ sau) -->
+      <div id="modal-bigwin" class="modal-overlay bigwin-overlay hidden">
+        <div class="bigwin-glow" aria-hidden="true"></div>
+        <div class="bigwin-coins" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
         <div class="bigwin-card">
-          <div id="bigwin-title" class="bigwin-title">THẮNG LỚN</div>
-          <div id="bigwin-amount" class="bigwin-amount">₫0.00</div>
-          <button id="btn-bigwin-close" class="btn-primary">TIẾP TỤC</button>
+          <img class="bigwin-cowboy" src="assets/symbols/09_Cao_Boi.png" alt="Cao Bồi">
+          <div id="bigwin-title" class="bigwin-title">TỔNG THẮNG</div>
+          <div id="bigwin-amount" class="bigwin-amount">0.00</div>
+          <button id="btn-bigwin-close" class="bigwin-collect-btn" type="button">THU THẬP</button>
         </div>
       </div>
 

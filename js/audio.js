@@ -5,11 +5,11 @@ class SoundEngine {
     this.enabled = true;
     // Hiệu ứng bấm quay: 3 giây đầu của nhạc nền (assets/spin.mp3, cắt từ file gốc)
     this.spinAudio = null;
-    this.spinVolume = 0.45;
+    this.spinVolume = 0.65;
     // Nhạc nền: file gốc Thiện gửi (assets/nhac-nen.mp3, 165 giây, phát lặp)
     this.bgmAudio = null;
     this.bgmVolume = 0.4;
-    this.bgmDuckVolume = 0.15;
+    this.bgmDuckVolume = 0.09;
     this.bgmDuckTimer = null;
     this.musicEnabled = localStorage.getItem('qc_music') !== 'off';
   }
@@ -29,6 +29,8 @@ class SoundEngine {
     if (!this.musicEnabled) return;
     try {
       const a = this.initBgm();
+      // Đảm bảo không kẹt ở mức thấp nếu trước đó tắt nhạc lúc đang duck.
+      a.volume = this.bgmVolume;
       if (a.paused) a.play().catch(() => {});
     } catch (e) {}
   }
@@ -47,12 +49,16 @@ class SoundEngine {
 
   duckBgm() {
     if (!this.bgmAudio || this.bgmAudio.paused) return;
+    if (this.bgmDuckTimer) { clearTimeout(this.bgmDuckTimer); this.bgmDuckTimer = null; }
     this.bgmAudio.volume = this.bgmDuckVolume;
-    if (this.bgmDuckTimer) clearTimeout(this.bgmDuckTimer);
-    this.bgmDuckTimer = setTimeout(() => {
-      if (this.bgmAudio && !this.bgmAudio.paused) this.bgmAudio.volume = this.bgmVolume;
-      this.bgmDuckTimer = null;
-    }, 3000);
+  }
+
+  // Trả nhạc nền về 0,4 khi vòng quay kết thúc thật (main.js gọi ở cuối doSpin).
+  // Không dùng timer 3 giây tự trả nữa: trước đây mỗi lần quay (tự quay/turbo)
+  // đều reset timer nên nhạc nền kẹt mãi ở mức thấp suốt chuỗi quay.
+  restoreBgm() {
+    if (this.bgmDuckTimer) { clearTimeout(this.bgmDuckTimer); this.bgmDuckTimer = null; }
+    if (this.bgmAudio && !this.bgmAudio.paused) this.bgmAudio.volume = this.bgmVolume;
   }
 
   initSpinAudio() {
@@ -65,8 +71,9 @@ class SoundEngine {
   }
 
   // Phát hiệu ứng quay 3 giây: phát lại từ đầu mỗi lần bấm quay.
-  // Hiệu ứng là 3 giây đầu của chính nhạc nền nên hạ nhạc nền xuống 0,15
-  // trong 3 giây cho khỏi chồng tiếng, rồi trả lại 0,4.
+  // Hiệu ứng là 3 giây đầu của chính nhạc nền nên hạ nhạc nền xuống 0,09
+  // cho nhạc quay (0,65) nổi rõ; nhạc nền trả lại 0,4 khi vòng quay kết thúc
+  // (restoreBgm() gọi ở cuối doSpin trong main.js).
   playSpinEffect() {
     if (!this.enabled) return;
     this.duckBgm();
@@ -84,8 +91,7 @@ class SoundEngine {
       this.spinAudio.pause();
       this.spinAudio.currentTime = 0;
     }
-    if (this.bgmDuckTimer) { clearTimeout(this.bgmDuckTimer); this.bgmDuckTimer = null; }
-    if (this.bgmAudio && !this.bgmAudio.paused) this.bgmAudio.volume = this.bgmVolume;
+    this.restoreBgm();
   }
 
   // ĐÃ XOÁ toàn bộ hiệu ứng âm thanh tổng hợp (tone Web Audio) theo lệnh Thiện:
@@ -97,7 +103,7 @@ class SoundEngine {
   playTone() {}
 
   playSpinStart() {
-    // Hiệu ứng bấm quay = 3 giây đầu nhạc nền (assets/spin.mp3, âm lượng 0.45).
+    // Hiệu ứng bấm quay = 3 giây đầu nhạc nền (assets/spin.mp3, âm lượng 0.65).
     this.playSpinEffect();
   }
 

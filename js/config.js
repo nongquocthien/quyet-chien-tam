@@ -83,7 +83,7 @@ const GAME_CONFIG = {
     WILD: {
       id: 'WILD',
       name: 'WILD',
-      img: null,
+      img: 'assets/wild.png',
       weight: 1,
       payouts: {  }
     }
