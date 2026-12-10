@@ -6,6 +6,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 body {
   background: #0d0907;
   font-family: 'Segoe UI', Roboto, Arial, sans-serif;
@@ -208,12 +212,14 @@ body {
   justify-content: center;
   align-items: center;
   margin-top: -6px;
+  overflow: hidden;
 }
 
 .reel-frame-wrapper {
   position: relative;
-  width: min(96%, calc((100vh - 390px) * 0.87));
-  width: min(96%, calc((100dvh - 390px) * 0.87));
+  width: min(96vw, calc((100vh - 390px) * 0.87));
+  width: min(96vw, calc((100dvh - 390px) * 0.87));
+  max-width: 430px;
   aspect-ratio: 3 / 3.45;
   display: flex;
   justify-content: center;
@@ -233,8 +239,8 @@ body {
 .reel-grid {
   position: relative;
   z-index: 2;
-  width: 58%;
-  height: 44%;
+  width: 74%;
+  height: 54%;
   margin-top: 3%;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -285,18 +291,19 @@ body {
   pointer-events: none;
 }
 
-/* Khung Vàng (Gold Frame) có thể hóa WILD */
+/* Khung Vàng (Gold Frame) có thể hóa WILD — KHÔNG viền vàng: chỉ nền vàng nhạt
+   + phát sáng nhẹ, theo lệnh Thiện "Không có viền vàng nha" */
 .symbol-cell.gold-frame {
   background: linear-gradient(135deg, rgba(255, 215, 0, 0.28), rgba(184, 115, 0, 0.35));
-  border: 2px solid #ffd700;
-  box-shadow: 0 0 10px rgba(255, 215, 0, 0.75), inset 0 0 8px rgba(255, 230, 120, 0.6);
+  border: none;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.35), inset 0 0 6px rgba(255, 230, 120, 0.3);
 }
 
 /* Biểu tượng WILD — ảnh Thiện gửi (ngôi sao vàng + súng lục, chữ WILD đỏ) */
 .symbol-cell.wild-cell {
   background: radial-gradient(circle, rgba(255, 215, 64, 0.35), rgba(120, 60, 0, 0.25) 75%);
-  border: 2px solid #ffd700;
-  box-shadow: 0 0 14px rgba(255, 200, 40, 0.9);
+  border: none;
+  box-shadow: 0 0 8px rgba(255, 200, 40, 0.4);
 }
 
 .wild-img {
@@ -310,8 +317,8 @@ body {
 .symbol-cell.winning {
   animation: winPulse 0.45s ease-in-out infinite alternate;
   background: radial-gradient(circle, rgba(255, 215, 64, 0.55), rgba(255, 140, 0, 0.28) 70%);
-  border: 2px solid #ffe270;
-  box-shadow: 0 0 16px rgba(255, 200, 0, 0.95), 0 0 34px rgba(255, 140, 0, 0.65), inset 0 0 12px rgba(255, 230, 120, 0.85);
+  border: none;
+  box-shadow: 0 0 10px rgba(255, 200, 0, 0.45), inset 0 0 12px rgba(255, 230, 120, 0.85);
   z-index: 5;
   will-change: transform, opacity;
 }
