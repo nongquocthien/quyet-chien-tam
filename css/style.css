@@ -109,6 +109,10 @@ body {
   cursor: pointer;
 }
 
+.music-toggle {
+  right: 42px;
+}
+
 .freespin-banner {
   position: relative;
   z-index: 6;
