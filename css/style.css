@@ -36,6 +36,7 @@ body {
   position: relative;
   width: 100vw;
   width: 100dvw;
+  max-width: 100dvw;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -208,19 +209,31 @@ body {
   z-index: 4;
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
   margin-top: -6px;
-  overflow: hidden;
 }
 
+/* Khung bảng quay: TO full màn nhưng KHÔNG BAO GIỜ tràn 2 bên (sửa 10/12/2026):
+   - rộng tính theo vw (viewport thật), không theo % của flex cha — tránh trường
+     hợp khung rộng hơn màn hình làm cắt biểu tượng 2 bên và cắt chữ "3600 ĐƯỜNG"
+     in ở 2 góc trên của ảnh khung;
+   - chặn cứng bằng max-width trừ safe-area 2 bên;
+   - max(220px, ...) chống calc âm khi màn hình thấp (màn ngang) làm khung sập;
+   - nút quay nằm ở .controls-bar (flex-shrink: 0, padding safe-area) nên luôn
+     thấy được trong 100dvh, không bị khung đẩy khuất. */
 .reel-frame-wrapper {
   position: relative;
-  width: min(96vw, calc((100vh - 390px) * 0.87));
-  width: min(96vw, calc((100dvh - 390px) * 0.87));
-  max-width: 430px;
+  width: min(96vw, max(220px, calc((100vh - 390px) * 0.87)));
+  width: min(96vw, max(220px, calc((100dvh - 390px) * 0.87)));
+  max-width: calc(100dvw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 8px);
   aspect-ratio: 3 / 3.45;
+  flex-shrink: 1;
+  min-width: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -239,8 +252,8 @@ body {
 .reel-grid {
   position: relative;
   z-index: 2;
-  width: 74%;
-  height: 54%;
+  width: 58%;
+  height: 44%;
   margin-top: 3%;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -291,15 +304,16 @@ body {
   pointer-events: none;
 }
 
-/* Khung Vàng (Gold Frame) có thể hóa WILD — KHÔNG viền vàng: chỉ nền vàng nhạt
-   + phát sáng nhẹ, theo lệnh Thiện "Không có viền vàng nha" */
+/* Khung Vàng (Gold Frame) có thể hóa WILD — KHÔNG viền vàng: chỉ nền vàng
+   nhạt + phát sáng nhẹ, theo lệnh Thiện "Không có viền vàng nha" (sửa 10/12/2026) */
 .symbol-cell.gold-frame {
   background: linear-gradient(135deg, rgba(255, 215, 0, 0.28), rgba(184, 115, 0, 0.35));
   border: none;
   box-shadow: 0 0 6px rgba(255, 215, 0, 0.35), inset 0 0 6px rgba(255, 230, 120, 0.3);
 }
 
-/* Biểu tượng WILD — ảnh Thiện gửi (ngôi sao vàng + súng lục, chữ WILD đỏ) */
+/* Biểu tượng WILD — ảnh Thiện gửi (ngôi sao vàng + súng lục, chữ WILD đỏ).
+   Không viền vàng: chỉ phát sáng nhẹ (sửa 10/12/2026). */
 .symbol-cell.wild-cell {
   background: radial-gradient(circle, rgba(255, 215, 64, 0.35), rgba(120, 60, 0, 0.25) 75%);
   border: none;
@@ -313,7 +327,9 @@ body {
   filter: none;
 }
 
-/* Animation thắng: chỉ transform + opacity (GPU) + box-shadow tĩnh, không filter nặng */
+/* Animation thắng: chỉ transform + opacity (GPU) + box-shadow tĩnh, không filter nặng.
+   KHÔNG viền vàng: ô thắng chỉ phát sáng nhẹ (sửa 10/12/2026 — bỏ viền oval vàng
+   dày quanh biểu tượng thắng, xem ảnh Thiện gửi). */
 .symbol-cell.winning {
   animation: winPulse 0.45s ease-in-out infinite alternate;
   background: radial-gradient(circle, rgba(255, 215, 64, 0.55), rgba(255, 140, 0, 0.28) 70%);
@@ -965,6 +981,34 @@ body {
 
 .bigwin-collect-btn:active {
   transform: scale(0.98);
+}
+
+/* Banner thắng lớn theo cấp (assets/popups/02_THANG_LON, 03_SIEU_THANG,
+   04_NO_HU_SIEU_CAP): splash ngang giữa màn, hiện ~1,1 giây trước màn
+   TỔNG THẮNG. Chỉ transform/opacity (GPU). */
+.win-tier-splash {
+  position: fixed;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%) scale(0.6);
+  width: min(92vw, 560px);
+  z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s ease;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6));
+}
+
+.win-tier-splash.show {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+.win-tier-splash.closing {
+  transform: translate(-50%, -50%) scale(1.08);
+  opacity: 0;
+  transition: transform 0.26s ease, opacity 0.26s ease;
 }
 
 /* Paytable */
