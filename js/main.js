@@ -303,6 +303,18 @@
     e.currentTarget.textContent = soundFX.enabled ? '🔊' : '🔇';
   });
 
+  // Nút bật/tắt nhạc nền (tách riêng với âm thanh hiệu ứng)
+  const musicBtn = document.getElementById('btn-music');
+  const refreshMusicBtn = () => { musicBtn.textContent = soundFX.musicEnabled ? '🎵' : '🔇'; };
+  refreshMusicBtn();
+  musicBtn.addEventListener('click', () => {
+    soundFX.toggleMusic();
+    refreshMusicBtn();
+  });
+
+  // Nhạc nền chỉ phát sau lần chạm đầu tiên (mobile chặn autoplay)
+  document.addEventListener('pointerdown', () => soundFX.startMusic(), { once: true });
+
   // Buy Feature Modal
   const buyModal = document.getElementById('modal-buy');
   document.getElementById('btn-buy-feature').addEventListener('click', () => {
